@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Afterglow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <section class="screen" id="s-intro">
+    <div class="brand">AFTERGLOW<small>a game for two</small></div>
+    <div class="lede">
+      <h1>Roll for what happens next.</h1>
+      <p>Three dice decide the act, the way, and how long. It builds &mdash; every roll runs hotter than the last. Don't like one? Reroll any die, or end the night in one tap.</p>
+    </div>
+    <button class="btn btn-primary" id="go-setup">Set up the game</button>
+    <p class="foot">Everything stays on this device. No account, no sign-in, nothing leaves your browser.</p>
+  </section>
+
+  <section class="screen hidden" id="s-setup">
+    <div class="brand">AFTERGLOW</div>
+
+    <div class="card" style="margin-top:22px">
+      <h2>Who's playing?</h2>
+      <p class="hint">Names show on each turn. Leave them as is if you'd rather not.</p>
+      <div class="names">
+        <div class="field"><label class="lab">Player one</label><input type="text" id="p1" value="Partner A" maxlength="14"></div>
+        <div class="field"><label class="lab">Player two</label><input type="text" id="p2" value="Partner B" maxlength="14"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How many rolls each?</h2>
+      <p class="hint">Each player takes this many turns. The first roll starts soft and teasing; the last one is the most intense. More rolls = a slower, longer build.</p>
+      <div class="slider-head">
+        <span class="slider-val" id="rolls-val">3</span>
+        <span class="slider-cap" id="rolls-cap">rolls each &middot; quick &amp; hot</span>
+      </div>
+      <input type="range" id="rolls-slider" min="1" max="20" value="3" step="1" class="range">
+      <div class="ramp"><span>teasing</span><div class="bar"></div><span>intense</span></div>
+    </div>
+
+    <div class="card">
+      <h2>How long per turn?</h2>
+      <p class="hint">Sets the timer for each act. Or pick Surprise me &mdash; every roll gets a random length and the heat jumps around instead of building in order.</p>
+      <div class="dur-grid" id="durmode">
+        <button data-mode="fixed" data-sec="30" aria-pressed="true">30 sec</button>
+        <button data-mode="fixed" data-sec="60">1 min</button>
+        <button data-mode="fixed" data-sec="120">2 min</button>
+        <button data-mode="fixed" data-sec="180">3 min</button>
+        <button data-mode="fixed" data-sec="300">5 min</button>
+        <button data-mode="fixed" data-sec="600">10 min</button>
+        <button class="wide" data-mode="roll">Roll for it<span class="sub">a different random length each turn (max 10 min)</span></button>
+        <button class="wide" data-mode="surprise">Surprise me<span class="sub">random length + no set order &mdash; heat is unpredictable</span></button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="start-game">Start playing</button>
+    <button class="linkish" id="back-intro" style="display:block;margin:10px auto 0">Back</button>
+  </section>
+
+  <section class="screen hidden" id="s-game">
+    <div class="turnbar">
+      <div class="who"><span id="turn-name">Partner A</span>, you're up</div>
+      <div class="roundtag">Roll <span id="roll-i">1</span> of <span id="roll-tot">3</span></div>
+    </div>
+    <div class="heat"><i id="heat-bar"></i></div>
+
+    <div class="stage">
+      <div class="dice">
+        <div class="die" data-slot="act"><span class="kicker">Act</span><span class="face">&middot;</span><button class="reroll" data-r="act">reroll</button></div>
+        <div class="die" data-slot="style"><span class="kicker">Style</span><span class="face">&middot;</span><button class="reroll" data-r="style">reroll</button></div>
+        <div class="die" data-slot="dur"><span class="kicker">For</span><span class="face">&middot;</span><button class="reroll" data-r="dur">reroll</button></div>
+      </div>
+
+      <div class="prompt-line" id="prompt"></div>
+
+      <div class="roll-cta" id="cta-roll"><button class="btn btn-primary" id="roll">Roll the dice</button></div>
+
+      <div class="timer-wrap" id="timer-wrap">
+        <div class="ring" id="ring">
+          <svg width="184" height="184" viewBox="0 0 184 184">
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b026ff"/><stop offset="100%" stop-color="#ff3ea5"/></linearGradient></defs>
+            <circle class="track" cx="92" cy="92" r="82"/>
+            <circle class="prog" cx="92" cy="92" r="82" id="prog"/>
+          </svg>
+          <div class="read"><div class="t" id="t-read">0:30</div><div class="s" id="t-sub">ready</div></div>
+        </div>
+        <div class="btn-row" style="width:100%">
+          <button class="btn btn-ghost" id="t-toggle">Start</button>
+          <button class="btn btn-ghost" id="t-skip">Skip</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="endbar"><button class="endbtn" id="end-game">End now</button></div>
+  </section>
+</div>
+
+<div class="modal hidden" id="next-modal">
+  <div class="sheet">
+    <h3 id="next-title">Time's up</h3>
+    <p id="next-sub">Pass it over when you're ready.</p>
+    <button class="btn btn-primary" id="next-go" style="width:100%">Hand to <span id="next-name">Partner B</span></button>
+    <button class="linkish" id="next-again" style="margin-top:6px">Run that one again</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="done-modal">
+  <div class="sheet">
+    <div class="big">&#128293;</div>
+    <h3>That's a wrap</h3>
+    <p>You both made it through. Go again, or call it a night.</p>
+    <button class="btn btn-primary" id="again-go" style="width:100%">Play again</button>
+    <button class="linkish" id="done-home" style="margin-top:6px">Back to start</button>
+  </div>
+</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

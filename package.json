@@ -1,0 +1,15 @@
+{
+  "name": "afterglow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Afterglow — a dice game for two.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
