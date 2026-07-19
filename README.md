@@ -53,3 +53,39 @@ working.
 
 Everything runs in the browser. No account, no backend, nothing is stored or
 sent anywhere.
+
+## Article reveal video (Remotion)
+
+Alongside the game, this repo contains a short [Remotion](https://www.remotion.dev)
+composition that animates a NYT-style article screenshot.
+
+```bash
+npm run video          # open Remotion Studio to preview/scrub
+npm run video:render   # render to out/article-reveal.mp4
+```
+
+- **`ArticleReveal`** — 1920×1080, 5 seconds, 30 fps, on a white backdrop.
+- Opens fully blurred and resolves to sharp across the first second, with a
+  gradual push-in and a gentle 3D swing (~15° total per axis, left to right)
+  running throughout.
+- Once sharp, a [rough.js](https://roughjs.com) highlighter sweeps
+  left-to-right beneath the phrases **"Claude Code"** and **"Going Viral."**
+  Because `public/article.png` is transparent where the page was white, the
+  marker reads through from behind the dark ink rather than covering it.
+
+### How the assets were made
+
+`assets-src/` holds the provenance for `public/article.png`:
+
+- `article.html` — the article, reconstructed as an HTML page.
+- `article-source.png` — that page rendered to a PNG (the "supplied image").
+- `ocr_out.tsv` — Tesseract OCR output locating every word; the boxes for the
+  highlighted phrases are transcribed into `remotion/highlights.ts`.
+
+```bash
+# OCR was produced with the Tesseract CLI:
+tesseract assets-src/article-source.png assets-src/ocr_out tsv
+```
+
+Remotion source lives in `remotion/` (entry `remotion/index.ts`, wired up in
+`remotion.config.ts`), kept separate from the Vite game in `src/`.
