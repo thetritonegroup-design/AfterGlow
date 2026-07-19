@@ -53,3 +53,38 @@ working.
 
 Everything runs in the browser. No account, no backend, nothing is stored or
 sent anywhere.
+
+## Remotion composition — `ArticleReveal`
+
+A short motion piece (5s, 1920×1080, 30fps) that reveals the article headline
+in `public/article.png` on a white stage: it opens fully blurred and resolves
+sharp over the first second, applies a gradual push-in while swinging gently in
+3D (~15° on each axis), then draws left-to-right highlighter sweeps — rendered
+with [rough.js](https://roughjs.com) — beneath "Claude Code" and "Going Viral."
+
+The marker positions are not hand-tuned. `remotion/ocr-regions.json` holds
+word boxes located by running the **Tesseract CLI** over the image:
+
+```bash
+tesseract public/article.png out --psm 6 tsv   # then read the word boxes
+```
+
+Because the source is black text on white, the highlighter is layered above the
+image but composited with `mix-blend-mode: multiply`, so the stroke reads as if
+it sits *under* the text.
+
+```bash
+npm install          # pulls in Remotion, React and roughjs (see package-lock.json)
+npm run remotion     # opens Remotion Studio to preview/scrub the composition
+npm run render       # renders out/article-reveal.mp4
+```
+
+```
+remotion/
+├── index.ts          # registerRoot entry point
+├── Root.tsx          # <Composition> registration
+├── ArticleReveal.tsx # the composition: blur, push-in, 3D swing, marker overlay
+├── Highlighter.tsx   # rough.js highlighter with a left-to-right clip reveal
+├── ocr-regions.json  # Tesseract-derived phrase boxes (image-natural pixels)
+└── assets/ocr_out.tsv# raw Tesseract TSV output, kept for reference
+```
